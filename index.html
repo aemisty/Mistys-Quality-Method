@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misty's Quality Method | 1080p–4K 120fps Uploader</title>
+  <link rel="icon" href="logo.png" />
+  <script src="https://unpkg.com"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #131b2e 0%, #090a0f 65%);
+      color: #f3f4f6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px;
+    }
+    .container { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 20px; }
+    .header { text-align: center; }
+    .custom-logo {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      object-fit: cover;
+      margin: 0 auto 14px;
+      display: block;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.35);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 1.85rem; font-weight: 800; letter-spacing: -0.5px; }
+    .subtitle { color: #9ca3af; font-size: 0.9rem; margin-top: 6px; }
+    .card {
+      background: rgba(20, 23, 34, 0.85);
+      border: 1px solid #262b3d;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+    .dropzone {
+      border: 2px dashed #333b54;
+      border-radius: 14px;
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      background: #0f121b;
+    }
+    .dropzone:hover { border-color: #38bdf8; background: #131826; }
+    .dropzone p { font-size: 0.95rem; font-weight: 600; color: #e5e7eb; }
+    .dropzone span { display: block; font-size: 0.8rem; color: #6b7280; margin-top: 6px; }
+    input[type="file"] { display: none; }
+    .file-name {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #38bdf8;
+      font-weight: 500;
+      word-break: break-all;
+    }
+    button {
+      margin-top: 18px;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .progress-wrap {
+      margin-top: 16px;
+      display: none;
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #1f2436;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      transition: width 0.25s;
+    }
+    .status { font-size: 0.82rem; color: #9ca3af; margin-top: 8px; text-align: center; }
+    .rules h2 { font-size: 1.05rem; margin-bottom: 12px; color: #f9fafb; display: flex; align-items: center; gap: 8px; }
+    .rules ol { padding-left: 18px; color: #cbd5e1; font-size: 0.86rem; line-height: 1.6; display: flex; flex-direction: column; gap: 8px; }
+    .rules strong { color: #38bdf8; }
+    .footer { font-size: 0.78rem; color: #6b7280; text-align: center; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="logo.png" alt="Misty's Quality Method" class="custom-logo" />
+      <div class="badge">1080P 60FPS • 4K 120FPS</div>
+      <h1>Misty's Quality Method</h1>
+      <p class="subtitle">Strip editor compression tags, lock BT.709 colors &amp; patch MP4 headers locally.</p>
+    </div>
+
+    <div class="card">
+      <label class="dropzone" for="videoInput">
+        <p>Tap to Select MP4 Video</p>
+        <span>Supports 1080p 60fps up to 4K 120fps (100% Private &amp; Browser-Based)</span>
+        <div class="file-name" id="fileName">No file chosen</div>
+      </label>
+      <input type="file" id="videoInput" accept="video/mp4,video/quicktime" />
+
+      <button id="patchBtn" disabled>Apply Misty's Quality Method</button>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+        <div class="status" id="statusText">Initializing engine...</div>
+      </div>
+    </div>
+
+    <div class="card rules">
+      <h2>Official Upload Rules</h2>
+      <ol>
+        <li><strong>Export Settings:</strong> Export in <strong>1080p 60fps (15–20 Mbps)</strong> or <strong>4K 120fps (25–30 Mbps)</strong> using H.264.</li>
+        <li><strong>Patch Your File:</strong> Run your exported video through <strong>Misty's Quality Method</strong> above.</li>
+        <li><strong>Desktop Studio Only:</strong> Always upload via <strong>://tiktok.com</strong> in a web browser (turn on <em>Request Desktop Website</em> on iPhone/Android). Never use the TikTok app.</li>
+        <li><strong>Zero In-App Edits:</strong> Do not add TikTok sounds, filters, text, or trims after uploading.</li>
+      </ol>
+    </div>
+
+    <div class="footer">Created by Misty • Processed locally on your device</div>
+  </div>
+
+  <script>
+    const { createFFmpeg, fetchFile } = FFmpeg;
+    const ffmpeg = createFFmpeg({ log: false });
+
+    const videoInput = document.getElementById("videoInput");
+    const fileNameEl = document.getElementById("fileName");
+    const patchBtn = document.getElementById("patchBtn");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressFill = document.getElementById("progressFill");
+    const statusText = document.getElementById("statusText");
+
+    let selectedFile = null;
+
+    videoInput.addEventListener("change", (e) => {
+      selectedFile = e.target.files[0];
+      if (selectedFile) {
+        fileNameEl.textContent = selectedFile.name;
+        patchBtn.disabled = false;
+      }
+    });
+
+    patchBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+
+      patchBtn.disabled = true;
+      progressWrap.style.display = "block";
+      progressFill.style.width = "15%";
+      statusText.textContent = "Loading Misty's MP4 Patcher...";
+
+      try {
+        if (!ffmpeg.isLoaded()) {
+          await ffmpeg.load();
+        }
+
+        progressFill.style.width = "45%";
+        statusText.textContent = "Stripping editor tags & locking BT.709 color profile...";
+
+        ffmpeg.FS("writeFile", "input.mp4", await fetchFile(selectedFile));
+
+        await ffmpeg.run(
+          "-i", "input.mp4",
+          "-c", "copy",
+          "-map_metadata", "-1",
+          "-color_primaries", "bt709",
+          "-color_trc", "bt709",
+          "-colorspace", "bt709",
+          "-movflags", "+faststart",
+          "patched.mp4"
+        );
+
+        progressFill.style.width = "80%";
+        statusText.textContent = "Injecting ghost padding bytes...";
+
+        const patchedData = ffmpeg.FS("readFile", "patched.mp4");
+        const paddingBytes = new Uint8Array(1024 * 1024); // 1MB null byte padding
+        const finalBlob = new Blob([patchedData.buffer, paddingBytes], { type: "video/mp4" });
+
+        const baseName = selectedFile.name.replace(/\.[^/.]+$/, "");
+        const downloadUrl = URL.createObjectURL(finalBlob);
+        const a = document.createElement("a");
+        a.href = downloadUrl;
+        a.download = `${baseName}_MistysQualityMethod.mp4`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        ffmpeg.FS("unlink", "input.mp4");
+        ffmpeg.FS("unlink", "patched.mp4");
+
+        progressFill.style.width = "100%";
+        statusText.textContent = "Done! Downloaded _MistysQualityMethod.mp4";
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = "Error processing file. Make sure it is a standard H.264 MP4.";
+      } finally {
+        patchBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
