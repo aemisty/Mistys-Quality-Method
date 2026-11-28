@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Misty's Quality Method</title>
+<script src="coi-serviceworker.js"></script>
 <script src="https://unpkg.com"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -108,7 +109,7 @@
   let file = null, mode = 1, outUrl = "", outName = "";
 
   document.getElementById("fileIn").addEventListener("change", (e) => {
-    file = e.target.files;
+    file = e.target.files.item(0);
     if (!file) return;
     document.getElementById("fname").textContent = file.name;
     document.getElementById("p1").classList.add("hidden");
