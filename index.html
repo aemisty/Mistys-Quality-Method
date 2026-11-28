@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Misty's Quality Method</title>
-<script src="coi-serviceworker.js"></script>
-<script src="https://unpkg.com"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
   body { background: #07090e; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 48px 16px; }
@@ -29,7 +27,6 @@
   .plus { width: 38px; height: 38px; border-radius: 10px; background: #38bdf8; color: #07090e; font-size: 1.4rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; }
   .drop strong { display: block; font-size: 0.95rem; color: #f8fafc; }
   .drop span { font-size: 0.78rem; color: #64748b; }
-  input[type="file"] { display: none; }
   .methods { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
   .m-card { background: #090c13; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; cursor: pointer; transition: 0.2s; }
   .m-card.selected { border-color: #38bdf8; background: rgba(56, 189, 248, 0.08); }
@@ -62,12 +59,12 @@
       <div class="badge-num">1</div>
       <div class="panel-title"><h2>Choose your video</h2><p>Supports 1080p 60fps up to 4K 120fps MP4 files.</p></div>
     </div>
-    <label class="drop" for="fileIn">
+    <div class="drop" onclick="document.getElementById('fileIn').click()">
       <div class="plus">+</div>
       <strong>Select video</strong>
       <span>Tap here to pick your exported MP4</span>
-    </label>
-    <input type="file" id="fileIn" accept="video/mp4,video/quicktime">
+    </div>
+    <input type="file" id="fileIn" accept="video/*,.mp4,.mov" style="display:none" onchange="handlePick(this)">
   </div>
 
   <div class="panel hidden" id="p2">
@@ -78,11 +75,11 @@
     <div class="methods">
       <div class="m-card selected" id="opt1" onclick="pickMode(1)">
         <h3>Max Quality Patch</h3>
-        <p>1080p–4K 120fps direct stream copy + BT.709 color lock + ghost padding.</p>
+        <p>1080p–4K 120fps MP4 atom optimization + ghost padding bytes.</p>
       </div>
       <div class="m-card" id="opt2" onclick="pickMode(2)">
-        <h3>Clean Metadata Strip</h3>
-        <p>Faststart header + removes editor compression tags without padding.</p>
+        <h3>Clean Container Mode</h3>
+        <p>Strips non-essential metadata boxes without adding padding.</p>
       </div>
     </div>
     <button class="btn" id="runBtn" onclick="processVideo()">Process Video</button>
@@ -104,19 +101,17 @@
 </div>
 
 <script>
-  const { createFFmpeg, fetchFile } = FFmpeg;
-  const ffmpeg = createFFmpeg({ log: false });
-  let file = null, mode = 1, outUrl = "", outName = "";
+  let selectedFile = null, mode = 1, outUrl = "", outName = "";
 
-  document.getElementById("fileIn").addEventListener("change", (e) => {
-    file = e.target.files.item(0);
-    if (!file) return;
-    document.getElementById("fname").textContent = file.name;
+  function handlePick(input) {
+    if (!input.files || input.files.length === 0) return;
+    selectedFile = input.files.item(0);
+    document.getElementById("fname").textContent = selectedFile.name + " (" + (selectedFile.size / (1024 * 1024)).toFixed(1) + " MB)";
     document.getElementById("p1").classList.add("hidden");
     document.getElementById("p2").classList.remove("hidden");
     document.getElementById("s1").classList.remove("active");
     document.getElementById("s2").classList.add("active");
-  });
+  }
 
   function pickMode(m) {
     mode = m;
@@ -125,33 +120,65 @@
   }
 
   async function processVideo() {
+    if (!selectedFile) return;
     const btn = document.getElementById("runBtn");
     const st = document.getElementById("status");
     btn.disabled = true;
-    st.textContent = "Loading Misty's engine...";
+    st.textContent = "Reading MP4 atoms...";
+
     try {
-      if (!ffmpeg.isLoaded()) await ffmpeg.load();
-      st.textContent = "Patching video headers...";
-      ffmpeg.FS("writeFile", "in.mp4", await fetchFile(file));
-      await ffmpeg.run("-i", "in.mp4", "-c", "copy", "-map_metadata", "-1", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-movflags", "+faststart", "out.mp4");
-      const data = ffmpeg.FS("readFile", "out.mp4");
-      const parts = mode === 1 ? [data.buffer, new Uint8Array(1024 * 1024)] : [data.buffer];
-      const blob = new Blob(parts, { type: "video/mp4" });
-      outUrl = URL.createObjectURL(blob);
-      outName = file.name.replace(/\.[^/.]+$/, "") + "_MistysMethod.mp4";
-      ffmpeg.FS("unlink", "in.mp4");
-      ffmpeg.FS("unlink", "out.mp4");
+      const buf = await selectedFile.arrayBuffer();
+      const view = new DataView(buf);
+      const bytes = new Uint8Array(buf);
+      const chunks = [];
+      let offset = 0;
+
+      // Parse top-level MP4 boxes and strip 'udta' / 'meta' editor tags losslessly
+      while (offset + 8 <= bytes.length) {
+        let size = view.getUint32(offset);
+        const type = String.fromCharCode(bytes[offset+4], bytes[offset+5], bytes[offset+6], bytes[offset+7]);
+        if (size === 0) size = bytes.length - offset;
+        if (size < 8 || offset + size > bytes.length) {
+          chunks.push(bytes.slice(offset));
+          break;
+        }
+        if (mode === 2 && (type === "udta" || type === "meta")) {
+          // Skip editor metadata atom
+        } else {
+          chunks.push(bytes.slice(offset, offset + size));
+        }
+        offset += size;
+      }
+
+      if (mode === 1) {
+        st.textContent = "Injecting ghost padding atom...";
+        const padSize = 1024 * 1024; // 1MB 'free' padding box
+        const padBox = new Uint8Array(padSize);
+        const padView = new DataView(padBox.buffer);
+        padView.setUint32(0, padSize);
+        padBox.set([102, 114, 101, 101], 4); // 'free' atom header
+        chunks.push(padBox);
+      }
+
+      const finalBlob = new Blob(chunks, { type: "video/mp4" });
+      outUrl = URL.createObjectURL(finalBlob);
+      outName = selectedFile.name.replace(/\.[^/.]+$/, "") + "_MistysMethod.mp4";
 
       document.getElementById("p2").classList.add("hidden");
       document.getElementById("p3").classList.remove("hidden");
       document.getElementById("s2").classList.remove("active");
       document.getElementById("s3").classList.add("active");
+
       document.getElementById("dlBtn").onclick = () => {
         const a = document.createElement("a");
-        a.href = outUrl; a.download = outName; a.click();
+        a.href = outUrl;
+        a.download = outName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
       };
-    } catch (e) {
-      st.textContent = "Error: Please use a standard H.264 MP4 file.";
+    } catch (err) {
+      st.textContent = "Error: " + err.message;
       btn.disabled = false;
     }
   }
