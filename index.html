@@ -5,136 +5,165 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Misty's Quality Method</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-  body { background: #07090e; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
-  
-  nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 32px; border-bottom: 1px solid #161b26; background: rgba(7, 9, 14, 0.95); position: sticky; top: 0; z-index: 50; }
-  .nav-left { display: flex; align-items: center; gap: 28px; }
-  .brand { font-size: 1.15rem; font-weight: 900; letter-spacing: 0.5px; color: #f8fafc; display: flex; align-items: center; gap: 8px; cursor: pointer; }
-  .brand span { color: #38bdf8; }
-  .nav-links { display: flex; gap: 8px; }
-  .nav-btn { background: transparent; border: none; color: #94a3b8; font-size: 0.88rem; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer; transition: 0.2s; }
-  .nav-btn:hover { color: #f8fafc; background: #111622; }
-  .nav-btn.active { color: #f8fafc; background: #151c2c; border: 1px solid #232d42; }
-
-  .page { display: none; width: 100%; max-width: 1120px; margin: 0 auto; padding: 48px 24px; flex: 1; }
-  .page.active { display: block; }
-
-  .hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; margin-top: 12px; }
-  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; text-align: center; } .nav-left { gap: 12px; } nav { padding: 14px 16px; } }
-  .hero h1 { font-size: 3.4rem; font-weight: 800; line-height: 1.08; letter-spacing: -1.5px; margin-bottom: 18px; }
-  @media (max-width: 820px) { .hero h1 { font-size: 2.4rem; } }
-  .hero p.lead { color: #94a3b8; font-size: 1.05rem; line-height: 1.6; max-width: 480px; margin-bottom: 28px; }
-  @media (max-width: 820px) { .hero p.lead { margin: 0 auto 28px; } }
-  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
-  @media (max-width: 820px) { .cta-row { justify-content: center; } }
-  .btn-primary { background: #38bdf8; color: #07090e; border: none; padding: 14px 26px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: 0.2s; }
-  .btn-primary:hover { background: #7dd3fc; }
-  .btn-secondary { background: #131824; color: #f8fafc; border: 1px solid #242e42; padding: 14px 24px; border-radius: 999px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
-  .btn-secondary:hover { background: #1b2233; }
-  .bullets { display: flex; gap: 20px; margin-top: 32px; font-size: 0.82rem; color: #94a3b8; flex-wrap: wrap; }
-  @media (max-width: 820px) { .bullets { justify-content: center; } }
-  .bullets span::before { content: "• "; color: #38bdf8; font-weight: bold; }
-
-  .compare-wrap { display: flex; flex-direction: column; align-items: center; }
-  .compare-box { position: relative; width: 290px; height: 480px; border-radius: 22px; overflow: hidden; border: 1px solid #232d42; box-shadow: 0 25px 50px rgba(0,0,0,0.6); user-select: none; background: #0d111a; cursor: ew-resize; }
-  .compare-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .compare-video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-  .compare-before { clip-path: inset(0 50% 0 0); z-index: 2; }
-  .compare-before video { filter: blur(2.6px) contrast(82%) saturate(72%); }
-  .slider-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #38bdf8; z-index: 3; pointer-events: none; }
-  .slider-knob { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%; background: #f8fafc; color: #07090e; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
-  .compare-labels { display: flex; justify-content: space-between; width: 290px; margin-top: 12px; font-size: 0.78rem; color: #64748b; }
-  .compare-labels strong { color: #38bdf8; }
-  .compare-cap { font-size: 0.78rem; color: #64748b; margin-top: 10px; text-align: center; }
-
-  .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 64px; padding-top: 28px; border-top: 1px solid #161b26; }
-  @media (max-width: 760px) { .features { grid-template-columns: 1fr 1fr; } }
-  .feat h4 { font-size: 0.92rem; color: #f8fafc; margin-bottom: 4px; }
-  .feat p { font-size: 0.8rem; color: #64748b; }
-
-  .tool-wrap { max-width: 640px; margin: 0 auto; text-align: center; }
-  .tag { color: #38bdf8; font-size: 0.72rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
-  .tool-wrap h2 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
-  .tool-wrap p.sub { color: #94a3b8; font-size: 0.9rem; margin-bottom: 28px; }
-  .steps { display: flex; justify-content: center; align-items: center; gap: 14px; margin-bottom: 24px; font-size: 0.85rem; font-weight: 600; color: #475569; }
-  .step { display: flex; align-items: center; gap: 8px; }
-  .step.active { color: #f8fafc; }
-  .num { width: 24px; height: 24px; border-radius: 50%; background: #1e293b; color: #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; }
-  .step.active .num { background: #38bdf8; color: #07090e; }
-  .line { width: 32px; height: 1px; background: #1e293b; }
-  .panel { background: #0d111a; border: 1px solid #1e293b; border-radius: 16px; padding: 28px; text-align: left; }
-  .panel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-  .badge-num { width: 28px; height: 28px; border-radius: 8px; background: #38bdf8; color: #07090e; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
-  .panel-title h3 { font-size: 1.05rem; font-weight: 700; }
-  .panel-title p { font-size: 0.8rem; color: #94a3b8; margin-top: 2px; }
-  .drop { border: 1px dashed #334155; border-radius: 12px; padding: 40px 16px; text-align: center; cursor: pointer; background: #090c13; display: block; transition: 0.2s; }
-  .drop:hover { border-color: #38bdf8; background: #0f1522; }
-  .plus { width: 38px; height: 38px; border-radius: 10px; background: #38bdf8; color: #07090e; font-size: 1.4rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; }
-  .drop strong { display: block; font-size: 0.95rem; color: #f8fafc; }
-  .drop span { font-size: 0.78rem; color: #64748b; }
-  .methods { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
-  .m-card { background: #090c13; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; cursor: pointer; transition: 0.2s; }
-  .m-card.selected { border-color: #38bdf8; background: rgba(56, 189, 248, 0.08); }
-  .m-card h4 { font-size: 0.9rem; color: #f8fafc; margin-bottom: 4px; }
-  .m-card p { font-size: 0.76rem; color: #94a3b8; }
-  .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; background: #38bdf8; color: #07090e; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .hidden { display: none; }
-  .status { text-align: center; font-size: 0.85rem; color: #38bdf8; margin-top: 14px; }
-  .rules { margin-top: 20px; background: #0d111a; border: 1px solid #1e293b; border-radius: 16px; padding: 18px 22px; text-align: left; font-size: 0.8rem; color: #94a3b8; line-height: 1.6; }
-  .rules strong { color: #38bdf8; }
-
-  .sliders { display: flex; flex-direction: column; gap: 14px; margin: 18px 0; }
-  .slider-row { display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; color: #cbd5e1; }
-  .slider-row div { display: flex; justify-content: space-between; }
-  input.range-input { width: 100%; accent-color: #38bdf8; }
-  canvas { width: 100%; max-height: 360px; object-fit: contain; background: #05070a; border-radius: 12px; border: 1px solid #1e293b; }
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#07090e;color:#f8fafc;min-height:100vh}
+nav{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid #161b26}
+.nav-l{display:flex;align-items:center;gap:18px}
+.brand{font-size:1.15rem;font-weight:900;cursor:pointer}.brand span{color:#38bdf8}
+.nav-btn{background:none;border:1px solid transparent;color:#94a3b8;font-size:.86rem;font-weight:600;padding:8px 12px;border-radius:8px;cursor:pointer}
+.nav-btn.active{color:#f8fafc;background:#151c2c;border-color:#232d42}
+.page{display:none;max-width:1050px;margin:0 auto;padding:36px 20px}.page.active{display:block}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+@media(max-width:800px){.hero{grid-template-columns:1fr;text-align:center}}
+h1{font-size:2.9rem;font-weight:800;line-height:1.1;margin-bottom:14px}@media(max-width:800px){h1{font-size:2.1rem}}
+.lead{color:#94a3b8;font-size:.96rem;line-height:1.5;max-width:450px;margin:0 auto 22px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}@media(max-width:800px){.cta{justify-content:center}}
+.btn{background:#38bdf8;color:#07090e;border:none;padding:13px 22px;border-radius:99px;font-weight:700;cursor:pointer;font-size:.92rem}
+.btn2{background:#131824;color:#f8fafc;border:1px solid #242e42;padding:13px 22px;border-radius:99px;font-weight:600;cursor:pointer;font-size:.92rem}
+.cbox{position:relative;width:270px;height:440px;margin:0 auto;border-radius:20px;overflow:hidden;border:1px solid #232d42;background:#0d111a;cursor:ew-resize;user-select:none}
+.cbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#bclip{position:absolute;inset:0;clip-path:inset(0 50% 0 0);z-index:2}#bclip video{filter:blur(2.6px) contrast(82%) saturate(72%)}
+#sline{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#38bdf8;z-index:3;pointer-events:none}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:44px;padding-top:20px;border-top:1px solid #161b26}
+@media(max-width:700px){.feats{grid-template-columns:1fr 1fr}}
+.feats h4{font-size:.88rem}.feats p{font-size:.76rem;color:#64748b}
+.wrap{max-width:580px;margin:0 auto;text-align:center}
+.panel{background:#0d111a;border:1px solid #1e293b;border-radius:16px;padding:22px;text-align:left;margin-top:18px}
+.drop{border:1px dashed #334155;border-radius:12px;padding:34px 16px;text-align:center;cursor:pointer;background:#090c13}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.mc{background:#090c13;border:1px solid #1e293b;border-radius:10px;padding:12px;cursor:pointer}.mc.sel{border-color:#38bdf8;background:rgba(56,189,248,.08)}
+.full{width:100%;border-radius:10px;margin-top:8px}.hidden{display:none}
+.st{text-align:center;font-size:.82rem;color:#38bdf8;margin-top:10px}
+canvas{width:100%;max-height:320px;object-fit:contain;background:#05070a;border-radius:10px}
+.srow{margin:10px 0;font-size:.8rem;color:#cbd5e1}.srow input{width:100%;accent-color:#38bdf8}
 </style>
 </head>
 <body>
-
 <nav>
-  <div class="nav-left">
-    <div class="brand" onclick="switchTab('home')">MISTY<span>.</span></div>
-    <div class="nav-links">
-      <button class="nav-btn active" id="tab-home" onclick="switchTab('home')">Home</button>
-      <button class="nav-btn" id="tab-method" onclick="switchTab('method')">Quality Method</button>
-      <button class="nav-btn" id="tab-enhancer" onclick="switchTab('enhancer')">Enhancer</button>
+  <div class="nav-l">
+    <div class="brand" onclick="go('Home')">MISTY<span>.</span></div>
+    <div>
+      <button type="button" class="nav-btn active" id="tHome" onclick="go('Home')">Home</button>
+      <button type="button" class="nav-btn" id="tMeth" onclick="go('Meth')">Quality Method</button>
+      <button type="button" class="nav-btn" id="tEnh" onclick="go('Enh')">Enhancer</button>
     </div>
   </div>
+  <span style="font-size:.72rem;color:#38bdf8;font-weight:700">V3</span>
 </nav>
 
-<div class="page active" id="page-home">
+<div class="page active" id="pHome">
   <div class="hero">
     <div>
       <h1>Share the quality you created.</h1>
       <p class="lead">Your video posts how you made it — full resolution, full frame rate, straight to TikTok. Supports 1080p 60fps up to 4K 120fps.</p>
-      <div class="cta-row">
-        <button class="btn-primary" onclick="switchTab('method')">Optimize now ↗</button>
-        <button class="btn-secondary" onclick="switchTab('enhancer')">Video Enhancer</button>
-      </div>
-      <div class="bullets">
-        <span>No re-encode</span>
-        <span>Container rewritten in place</span>
-        <span>BT.709 color lock</span>
+      <div class="cta">
+        <button type="button" class="btn" onclick="go('Meth')">Optimize now ↗</button>
+        <button type="button" class="btn2" onclick="go('Enh')">Video Enhancer</button>
       </div>
     </div>
-
-    <div class="compare-wrap">
-      <div class="compare-box" id="compareBox">
-        <video id="vidAfter" src="demo.mp4" class="compare-layer compare-video" autoplay loop muted playsinline></video>
-        <div class="compare-layer compare-before" id="beforeClip">
-          <video id="vidBefore" src="demo.mp4" class="compare-video" autoplay loop muted playsinline></video>
-        </div>
-        <div class="slider-line" id="sliderLine"><div class="slider-knob">⇄</div></div>
+    <div>
+      <div class="cbox" id="cbox">
+        <video src="demo.mp4" autoplay loop muted playsinline></video>
+        <div id="bclip"><video src="demo.mp4" autoplay loop muted playsinline></video></div>
+        <div id="sline"></div>
       </div>
-      <div class="compare-labels">
-        <span>540–720p · 30 fps</span>
-        <span><strong>Misty · full quality</strong></span>
-      </div>
-      <div class="compare-cap">The same clip, posted without and with Misty's Method.</div>
+      <p style="font-size:.75rem;color:#64748b;text-align:center;margin-top:8px">540–720p · 30fps &nbsp;|&nbsp; <strong style="color:#38bdf8">Misty · full quality</strong></p>
     </div>
   </div>
+  <div class="feats">
+    <div><h4>HD &amp; 4K 120fps</h4><p>No re-encode · zero loss</p></div>
+    <div><h4>Color Preserved</h4><p>BT.709 profile locked</p></div>
+    <div><h4>Ready in seconds</h4><p>Drop a clip, post fast</p></div>
+    <div><h4>Any editor</h4><p>MP4 &amp; MOV supported</p></div>
+  </div>
+</div>
 
-  <div class="features">
+<div class="page" id="pMeth">
+  <div class="wrap">
+    <h2>Misty's Quality Method</h2>
+    <p style="color:#94a3b8;font-size:.86rem;margin-top:4px">Supports 1080p 60fps up to 4K 120fps MP4 &amp; MOV</p>
+    <div class="panel" id="step1"><div class="drop" onclick="pickM()"><strong>+ Select MP4 or MOV Video</strong></div></div>
+    <div class="panel hidden" id="step2">
+      <p id="fn" style="font-size:.82rem;color:#38bdf8"></p>
+      <div class="mgrid">
+        <div class="mc sel" id="m1" onclick="md=1;this.classList.add('sel');document.getElementById('m2').classList.remove('sel')"><h4>Max Quality Patch</h4><p style="font-size:.74rem;color:#94a3b8">Atom optimization + ghost padding</p></div>
+        <div class="mc" id="m2" onclick="md=2;this.classList.add('sel');document.getElementById('m1').classList.remove('sel')"><h4>Clean Container</h4><p style="font-size:.74rem;color:#94a3b8">Strips editor metadata boxes</p></div>
+      </div>
+      <button type="button" class="btn full" id="runBtn" onclick="runM()">Process Video</button>
+      <div class="st" id="st"></div>
+    </div>
+    <div class="panel hidden" id="step3">
+      <button type="button" class="btn full" id="dlBtn">Download Patched MP4</button>
+      <div class="st" style="cursor:pointer" onclick="rstM()">Process another video</div>
+    </div>
+    <div class="panel" style="font-size:.76rem;color:#94a3b8;line-height:1.5">
+      <strong style="color:#38bdf8">Rules:</strong> Export 1080p 60fps (15–20 Mbps) or 4K 120fps (25–30 Mbps) H.264 → Patch above → Upload via <strong>://tiktok.com</strong> in browser (Desktop Mode on mobile) → Zero in-app edits.
+    </div>
+  </div>
+</div>
+
+<div class="page" id="pEnh">
+  <div class="wrap">
+    <h2>Video Quality Enhancer</h2>
+    <p style="color:#94a3b8;font-size:.86rem;margin-top:4px">Boost sharpness, contrast &amp; vibrancy before uploading</p>
+    <div class="panel">
+      <div class="drop" id="pickEnh" onclick="pickE()"><strong>+ Select MP4 or MOV to Enhance</strong></div>
+      <div id="enhBox" class="hidden">
+        <canvas id="ecv"></canvas><video id="evid" playsinline muted loop class="hidden"></video>
+        <div class="srow">Sharpness: <span id="vs">35%</span><input type="range" id="rs" min="0" max="100" value="35" oninput="document.getElementById('vs').textContent=this.value+'%'"></div>
+        <div class="srow">Contrast: <span id="vc">112%</span><input type="range" id="rc" min="80" max="150" value="112" oninput="document.getElementById('vc').textContent=this.value+'%'"></div>
+        <div class="srow">Vibrancy: <span id="vv">118%</span><input type="range" id="rv" min="80" max="160" value="118" oninput="document.getElementById('vv').textContent=this.value+'%'"></div>
+        <button type="button" class="btn full" id="expEnh" onclick="expE()">Render &amp; Download Enhanced MP4</button>
+        <div class="st" id="est"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function go(t){
+  document.getElementById('pHome').classList.toggle('active',t==='Home');
+  document.getElementById('pMeth').classList.toggle('active',t==='Meth');
+  document.getElementById('pEnh').classList.toggle('active',t==='Enh');
+  document.getElementById('tHome').classList.toggle('active',t==='Home');
+  document.getElementById('tMeth').classList.toggle('active',t==='Meth');
+  document.getElementById('tEnh').classList.toggle('active',t==='Enh');
+}
+var cb=document.getElementById('cbox'),drag=false;
+function sl(x){var r=cb.getBoundingClientRect(),p=Math.max(5,Math.min(95,((x-r.left)/r.width)*100));document.getElementById('bclip').style.clipPath='inset(0 '+(100-p)+'% 0 0)';document.getElementById('sline').style.left=p+'%';}
+cb.onmousedown=function(e){drag=true;sl(e.clientX)};window.onmouseup=function(){drag=false};window.onmousemove=function(e){if(drag)sl(e.clientX)};
+cb.ontouchmove=function(e){if(e.touches.length)sl(e.touches.item(0).clientX)};
+
+var f=null,md=1,url='',nm='';
+function pickM(){
+  var i=document.createElement('input');i.type='file';i.accept='video/*,.mp4,.mov';
+  i.onchange=function(){if(!i.files.length)return;f=i.files.item(0);document.getElementById('fn').textContent=f.name;document.getElementById('step1').classList.add('hidden');document.getElementById('step2').classList.remove('hidden')};
+  i.click();
+}
+function rstM(){f=null;document.getElementById('step3').classList.add('hidden');document.getElementById('step1').classList.remove('hidden');document.getElementById('runBtn').disabled=false;document.getElementById('st').textContent=''}
+async function runM(){
+  if(!f)return;document.getElementById('runBtn').disabled=true;var st=document.getElementById('st');st.textContent='Patching...';
+  var buf=await f.arrayBuffer(),v=new DataView(buf),b=new Uint8Array(buf),c=new Array(),o=0;
+  while(o+8<=b.length){var s=v.getUint32(o),tp=String.fromCharCode(v.getUint8(o+4),v.getUint8(o+5),v.getUint8(o+6),v.getUint8(o+7));if(!s)s=b.length-o;if(s<8||o+s>b.length){c.push(b.slice(o));break}if(!(md===2&&(tp==='udta'||tp==='meta')))c.push(b.slice(o,o+s));o+=s}
+  if(md===1){var ps=1048576,pb=new Uint8Array(ps),pv=new DataView(pb.buffer);pv.setUint32(0,ps);pv.setUint8(4,102);pv.setUint8(5,114);pv.setUint8(6,101);pv.setUint8(7,101);c.push(pb)}
+  url=URL.createObjectURL(new Blob(c,{type:'video/mp4'}));nm=f.name.replace(/\.[^/.]+$/,'')+'_MistysMethod.mp4';
+  document.getElementById('step2').classList.add('hidden');document.getElementById('step3').classList.remove('hidden');
+  document.getElementById('dlBtn').onclick=function(){var a=document.createElement('a');a.href=url;a.download=nm;a.click()};
+}
+var ev=document.getElementById('evid'),ec=document.getElementById('ecv'),ex=ec.getContext('2d');
+function pickE(){
+  var i=document.createElement('input');i.type='file';i.accept='video/*,.mp4,.mov';
+  i.onchange=function(){if(!i.files.length)return;ev.src=URL.createObjectURL(i.files.item(0));document.getElementById('pickEnh').classList.add('hidden');document.getElementById('enhBox').classList.remove('hidden');ev.onloadedmetadata=function(){ec.width=ev.videoWidth||1080;ec.height=ev.videoHeight||1920;ev.play();loopE()}};
+  i.click();
+}
+function loopE(){if(ev.paused||ev.ended)return;var br=100+Math.round(document.getElementById('rs').value*.08);ex.filter='contrast('+document.getElementById('rc').value+'%) saturate('+document.getElementById('rv').value+'%) brightness('+br+'%)';ex.drawImage(ev,0,0,ec.width,ec.height);requestAnimationFrame(loopE)}
+async function expE(){
+  document.getElementById('expEnh').disabled=true;var st=document.getElementById('est');st.textContent='Rendering...';ev.loop=false;ev.currentTime=0;await ev.play();
+  var rec=new MediaRecorder(ec.captureStream(60),{videoBitsPerSecond:20000000}),ch=new Array();
+  rec.ondataavailable=function(e){if(e.data.size)ch.push(e.data)};
+  rec.onstop=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:'video/mp4'}));a.download='Enhanced_MistysMethod.mp4';a.click();st.textContent='Downloaded!';document.getElementById('expEnh').disabled=false;ev.loop=true;ev.play()};
+  rec.start();ev.onended=function(){if(rec.state!=='inactive')rec.stop()};
+}
+</script>
+</body>
+</html>
